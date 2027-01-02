@@ -7,6 +7,8 @@ local Rules = require("rizu.gamemodes.taiko.Rules")
 ---@field rules rizu.gamemodes.taiko.Rules
 local TaikoEngine = RulesEngine + {}
 
+TaikoEngine.mode = "taiko"
+
 function TaikoEngine:createRules()
 	self.sound_index = 0
 	local rules = Rules(self.chart)

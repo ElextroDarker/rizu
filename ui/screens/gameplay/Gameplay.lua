@@ -250,7 +250,13 @@ function Gameplay:observeCompletion()
 	self.is_playing = false
 	if self.is_unscored then
 		gameplay:finish()
-		self.ui:setScreen(self.ui.local_result)
+		local result = self.ui.api.result:getResult()
+		local mode_name = result and result.mode
+		if mode_name == "taiko" then
+		        self.ui:setScreen(self.ui.result)
+		else
+		        self.ui:setScreen(self.ui.local_result)
+		end
 		return
 	end
 	if self.ui.play_options and self.ui.play_options.path then

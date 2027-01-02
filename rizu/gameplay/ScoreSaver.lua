@@ -65,6 +65,7 @@ function ScoreSaver:saveScore(gameplay_session, replayBase)
 
 	local chartplay = Chartplay()
 
+
 	-- Taiko: build ChartplayComputed from Rules, bypassing the factory
 	-- (no taiko difficulty calc yet, so chartdiff lacks enps_diff / osu_diff / rizu_diff).
 	local chartplay_computed
@@ -91,6 +92,13 @@ function ScoreSaver:saveScore(gameplay_session, replayBase)
 	end
 
 	chartplay:importChartplayBase(replay)
+	-- Taiko: importChartplayBase copies timings from replay (sphere by default).
+	-- Override AFTER import so the score list reads osuod (%) instead of ms.
+	if rhythm_engine.rules then
+	        local Timings = require("sea.chart.Timings")
+	        local od = chartmeta and chartmeta.timings and chartmeta.timings.data or 5
+	        chartplay.timings = Timings("osuod", od)
+	end
 	chartplay:importChartplayComputed(chartplay_computed)
 
 	chartplay.hash = chartmeta.hash

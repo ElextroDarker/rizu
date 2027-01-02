@@ -304,27 +304,7 @@ function GameplayInteractor:unloadGameplay()
 	local was_loaded = self.loaded
 	-- Check this before skipping to the end: skip() advances the engine to
 	-- infinity so checking after it would make every partial play eligible.
-        local _hr = false
-        local _hrr = false
-        local _time_str = "?"
-        local _chartdiff_str = "?"
-        if was_loaded then
-                local _ok1, _r1 = pcall(function() return self:hasResult() end)
-                local _ok2, _r2 = pcall(function() return self:hasReachedScoreSaveTime() end)
-                _hr = _ok1 and _r1 or false
-                _hrr = _ok2 and _r2 or false
-                if self.rhythm_engine then
-                        if self.rhythm_engine.getTime then
-                                local _ok3, _r3 = pcall(function() return self.rhythm_engine:getTime() end)
-                                _time_str = tostring(_ok3 and _r3 or ("err:" .. tostring(_r3)))
-                        end
-                        _chartdiff_str = self.rhythm_engine.chartdiff and "set" or "nil"
-                end
-                print(("[taiko-diag] unload: loaded=%s gamemode=%s hasResult=%s hasReached=%s time=%s chartdiff=%s"):format(
-                        tostring(was_loaded), tostring(self.gamemode and self.gamemode.name),
-                        tostring(_hr), tostring(_hrr), _time_str, _chartdiff_str))
-        end
-        local should_save_score = was_loaded and _hr and _hrr
+        local should_save_score = was_loaded and self:hasResult() and self:hasReachedScoreSaveTime()
 	-- Invalidate loading and disable updates before teardown hooks can yield.
 	self.load_generation = self.load_generation + 1
 	self.loaded = false

@@ -136,11 +136,22 @@ end
 ---@return rizu.engine.scoring.Scoring scoring
 ---@return number? accuracy nil for local scores without hits.
 local function getScoredAccuracy(self, score)
-	local scoring = self:getAccuracySystem() or normalscore
-	if scoring:isNormalscore() then
-		return scoring, score.accuracy
-	end
-	return scoring, score.rescored_accuracy
+        -- Taiko: always use osu!taiko (osuod) accuracy, ignoring the user's accuracy setting.
+        local chartview = self.selector and self.selector.chartview
+        local is_taiko = chartview and (chartview.chartmeta_mode == "taiko" or chartview.mode == "taiko")
+        if is_taiko then
+                local Timings = require("sea.chart.Timings")
+                local Scoring = require("rizu.engine.scoring.Scoring")
+                local od = chartview.osu_diff or 5
+                od = math.floor(od * 10 + 0.5) / 10
+                local scoring = Scoring(Timings("osuod", od))
+                return scoring, score.accuracy
+        end
+        local scoring = self:getAccuracySystem() or normalscore
+        if scoring:isNormalscore() then
+                return scoring, score.accuracy
+        end
+        return scoring, score.rescored_accuracy
 end
 
 ---The accuracy of a score in getAccuracySystem(), as text such as "98.50%".

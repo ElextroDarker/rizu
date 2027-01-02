@@ -305,7 +305,8 @@ function ResultV2:updateInfo()
 	local has_score = result:hasScore()
 	self.left:setVisible(has_score)
 	self.hit_graph:setVisible(has_score)
-	self.rescore_button:setVisible(has_score)
+	local is_taiko = chartview and (chartview.chartmeta_mode == "taiko" or chartview.mode == "taiko")
+	self.rescore_button:setVisible(has_score and not is_taiko)
 	if not has_score then
 		return
 	end

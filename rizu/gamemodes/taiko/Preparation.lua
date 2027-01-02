@@ -1,4 +1,6 @@
 local Objects = require("chart.format.osu.Objects")
+local Timings = require("sea.chart.Timings")
+local TimingValuesFactory = require("sea.chart.TimingValuesFactory")
 
 local Preparation = {}
 
@@ -10,6 +12,12 @@ local Preparation = {}
 ---@param meta sea.Chartmeta
 ---@return sea.Chartdiff
 function Preparation.compute(chart, base, meta)
+        -- Force osu!taiko accuracy display: taiko charts are always osu!,
+        -- so use the osuod timings system (percent accuracy, osu! grades),
+        -- ignoring the user's accuracy setting.
+        local od = chart.data.overall_difficulty or 5
+        base.timings = Timings("osuod", od)
+        base.timing_values = TimingValuesFactory:get(base.timings)
         assert(base.rate >= 0.25 and base.rate <= 4, "Taiko prototype: supported rates are 0.25x–4x.")
         local ctx = require("sea.compute.ComputeContext")()
         ctx.chart = chart

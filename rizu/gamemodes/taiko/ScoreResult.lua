@@ -8,6 +8,7 @@ local TaikoResult = ScoreResult + {}
 ---@param engine rizu.gamemodes.taiko.Engine
 function TaikoResult:new(engine)
         ScoreResult.new(self, engine)
+        if not self.mode then self.mode = "taiko" end
         self.rules = engine.rules
         local od = 5
         if engine.chart and engine.chart.data then

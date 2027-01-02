@@ -179,6 +179,15 @@ function ScoreStore:updateItemsAsync(chartview, score_scope, request_id)
 	end
 
 	self.items = self:filterScores(chartplays)
+	-- Taiko: chartplays.accuracy for taiko is stored as 0..1 (osuod accuracy),
+	-- not as normalscore ms. The SQL aggregation and default order assume the
+	-- normalscore convention (lower = better). For taiko, re-sort by accuracy
+	-- descending after loading so the leaderboard shows the best play first.
+	if chartview and (chartview.chartmeta_mode == "taiko" or chartview.inputmode == "1taiko") then
+		table.sort(self.items, function(a, b)
+			return (a.accuracy or 0) > (b.accuracy or 0)
+		end)
+	end
 	self:emitChanged({type = "score_items_changed", items = self.items})
 end
 
