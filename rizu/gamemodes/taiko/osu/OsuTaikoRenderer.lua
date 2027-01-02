@@ -329,8 +329,23 @@ function OsuTaikoRenderer:draw(width, height, transform)
 				if not state.first_time then
 					self:drawNote(object, x, y, self:getNoteSpriteScale(object.big), 1)
 				end
-			else
-				local end_x = self:getNotePosition(object.end_time, time, field_width, state.preempt)
+			elseif object.kind == "spinner" and images.balloon then
+			        local balloon = images.balloon
+			        local bw, bh = balloon:getDimensions()
+			        local remaining = math.max(0, (object.target or 1) - (state.count or 0))
+			        local total = math.max(1, object.target or 1)
+			        local size_scale = self:getGamefieldSpriteScale()
+			                * (0.8 + 0.2 * (remaining / total))
+			        local px = math.max(0, math.min(x, field_width))
+			        love.graphics.setColor(1, 1, 1, 1)
+			        TextureImage.draw(balloon, px, y, 0, size_scale, size_scale, bw / 2, bh / 2)
+			        local overlay = images.balloon_overlay
+			        if overlay then
+			                local ow, oh = overlay:getDimensions()
+			                TextureImage.draw(overlay, px, y, 0, size_scale, size_scale, ow / 2, oh / 2)
+			        end
+				else
+				        local end_x = self:getNotePosition(object.end_time, time, field_width, state.preempt)
 				local left, right = math.max(x, 0), math.min(end_x, field_width + 80)
 				if right > left then
 					local middle, end_image = images.roll_middle, images.roll_end

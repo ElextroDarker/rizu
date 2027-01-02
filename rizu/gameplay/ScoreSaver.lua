@@ -65,8 +65,30 @@ function ScoreSaver:saveScore(gameplay_session, replayBase)
 
 	local chartplay = Chartplay()
 
-	local cc_factory = ChartplayComputedFactory(chartdiff, scoreEngine, chartmeta.timings)
-	local chartplay_computed = cc_factory:getChartplayComputed()
+	-- Taiko: build ChartplayComputed from Rules, bypassing the factory
+	-- (no taiko difficulty calc yet, so chartdiff lacks enps_diff / osu_diff / rizu_diff).
+	local chartplay_computed
+	if rhythm_engine.rules then
+	        local ChartplayComputed = require("sea.chart.ChartplayComputed")
+	        local rules = rhythm_engine.rules
+	        chartplay_computed = ChartplayComputed()
+	        chartplay_computed.pass = rules:isPassed()
+	        chartplay_computed.judges = {rules.greats or 0, rules.goods or 0, rules.misses or 0}
+	        chartplay_computed.accuracy = rules.accuracy
+	        chartplay_computed.max_combo = rules.max_combo or rules.combo or 0
+	        chartplay_computed.miss_count = rules.misses or 0
+	        chartplay_computed.not_perfect_count = (rules.goods or 0) + (rules.misses or 0)
+	        chartplay_computed.rating = 0
+	        chartplay_computed.rating_pp = 0
+	        chartplay_computed.rating_rizu = 0
+	        chartplay_computed.rating_speed = 0
+	        chartplay_computed.rating_stamina = 0
+	        chartplay_computed.rating_jacks = 0
+	        chartplay_computed.rating_technical = 0
+	else
+	        local cc_factory = ChartplayComputedFactory(chartdiff, scoreEngine, chartmeta.timings)
+	        chartplay_computed = cc_factory:getChartplayComputed()
+	end
 
 	chartplay:importChartplayBase(replay)
 	chartplay:importChartplayComputed(chartplay_computed)

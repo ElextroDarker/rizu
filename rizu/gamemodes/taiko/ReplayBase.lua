@@ -1,4 +1,4 @@
-local ReplayBase = require("rizu.gameplay.ReplayBase")
+local ReplayBase = require("sea.replays.ReplayBase")
 
 ---@class rizu.gamemodes.taiko.ReplayBase : rizu.gameplay.ReplayBase
 ---@operator call: rizu.gamemodes.taiko.ReplayBase

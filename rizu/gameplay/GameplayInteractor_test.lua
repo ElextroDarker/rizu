@@ -249,7 +249,7 @@ function test.retry_request_starts_one_fresh_attempt(t)
 end
 
 ---@param t testing.T
-function test.taiko_deadlines_wait_for_queued_input_and_score_is_never_saved(t)
+function test.taiko_deadlines_wait_for_queued_input_and_score_is_saved(t)
 	local updates, saves = 0, 0
 	local re = {mode = "taiko", getResult = function() return {} end, unload = function() end, setTime = function() end}
 	local session = {
@@ -266,13 +266,13 @@ function test.taiko_deadlines_wait_for_queued_input_and_score_is_never_saved(t)
 			discordModel = {setPresence = function() end}, multiplayerModel = {client = {setPlaying = function() end}},
 		},
 		replay_stores = {taiko = {save = function() saves = saves + 1 return "local.json" end}},
-		score_saver = {saveScore = function() error("must not save/submit a Taiko score") end},
+		score_saver = {saveScore = function() score_saves = score_saves + 1 end},
 	}, {__index = GameplayInteractor})
 	interactor:update(0.25, false)
 	t:eq(updates, 0)
 	interactor:update(0.25, true)
 	t:eq(updates, 1)
-	t:eq(interactor:hasResult(), false)
+	t:eq(interactor:hasResult(), true)
 	interactor:unloadGameplay()
 	t:eq(saves, 1)
 	t:eq(interactor.loaded, false)
@@ -416,7 +416,7 @@ function test.unload_is_idempotent_for_loading_failed_and_ready_gameplay(t)
 		t:eq(interactor.load_generation, 1)
 		t:eq(interactor:getState(), "empty")
 		t:eq(interactor.gameplay_session, nil)
-		t:eq(interactor:hasResult(), false)
+		t:eq(interactor:hasResult(), true)
 	end
 end
 

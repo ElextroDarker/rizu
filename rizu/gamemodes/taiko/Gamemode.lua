@@ -14,19 +14,20 @@ TaikoGamemode.osu_skin_key = "osu/1taiko"
 
 ---@param chart chart.Chart
 ---@param base rizu.gamemodes.taiko.ReplayBase
-function TaikoGamemode:prepare(chart, base)
-	return Preparation.compute(chart, base)
+function TaikoGamemode:prepare(chart, base, meta, config)
+        return Preparation.compute(chart, base, meta)
 end
 
----@param bindings table?
+---@param input_config table?
+---@param input_mode string?
 ---@return rizu.gamemodes.taiko.Input
-function TaikoGamemode:createInput(bindings)
-	return Input(bindings)
+function TaikoGamemode:createInput(input_config, input_mode)
+        return Input(input_config, input_mode)
 end
 
 ---@return rizu.gamemodes.taiko.Engine
 function TaikoGamemode:createEngine()
-	return require("rizu.gamemodes.taiko.Engine")()
+        return require("rizu.gamemodes.taiko.Engine")()
 end
 
 return TaikoGamemode

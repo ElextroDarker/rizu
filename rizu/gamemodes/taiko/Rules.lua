@@ -52,6 +52,8 @@ function Rules:new(chart)
 	self.buttons, self.states, self.events, self.sounds = {}, {}, {}, {}
 	self.note_hits, self.health = {}, 0
 	self.hits, self.misses, self.doubles, self.singles = 0, 0, 0, 0
+	self.greats, self.goods = 0, 0
+	self.max_combo = 0
 	self.first_index, self.timing_index = 1, 1
 	local note_count = 0
 	for _, note in chart.notes:iter() do
@@ -73,6 +75,7 @@ function Rules:new(chart)
 	self.health_great = 1 / (math.max(1, note_count) * gauge_factor)
 	self.health_good = self.health_great * (2.2 + 15.4 * math.max(0, 1 - hp / 5)) / 6
 	self.health_miss = (hp < 5 and 6 + 3.8 * hp or 25 + 3 * (hp - 5)) * HP_SCALE
+	self.note_count = note_count
 	self.spinner_miss = (hp < 5 and 4 + 2.2 * hp or 15 + 2.6 * (hp - 5)) * HP_SCALE
 	-- A slower note can enter the lane before an earlier, faster note.
 	for i = #self.states - 1, 1, -1 do
@@ -180,17 +183,17 @@ end
 ---@param paused boolean?
 function Rules:receive(event, time, paused)
 	self:update(time)
-	assert(event.id >= 1 and event.id <= 4 and type(event.value) == "boolean", "Invalid Taiko action.")
-	local held = self.buttons[event.id]
-	self.buttons[event.id] = event.value == true
-	if paused or event.column == 2 or not event.value or held then return end
-	local hit_color = color(event.id)
+	assert(event.column and event.column >= 1 and event.column <= 4 and type(event.value) == "boolean", "Invalid Taiko action.")
+	local held = self.buttons[event.column]
+	self.buttons[event.column] = event.value == true
+	if paused or not event.value or held then return end
+	local hit_color = color(event.column)
 	-- Pending second hands take priority, followed by ordinary notes, then intervals.
 	for i = self.first_index, #self.objects do
 		local object, state = self.objects[i], self.states[i]
 		if object.time > time + self.window then break end
 		if not state.result and state.first_time and time >= state.first_time and time < state.first_time + self.second_window
-			and object.color == hit_color and event.id ~= state.first_id and self.buttons[state.first_id] then
+			and object.color == hit_color and event.column ~= state.first_column and self.buttons[state.first_column] then
 			self.sounds[#self.sounds + 1] = i
 			self:addScore(assert(state.points), time)
 			-- Stable judges simultaneous hands once, but reapplies HP for a later second strike.
@@ -213,15 +216,17 @@ function Rules:receive(event, time, paused)
 			state.points = self:points(great and 300 or 150, object.kiai)
 			self:addScore(state.points, time)
 			self.combo = self.combo + 1
+			if self.combo > self.max_combo then self.max_combo = self.combo end
 			self.judged = self.judged + 1
 			self.earned = self.earned + (great and 1 or 0.5)
 			self.accuracy = self.earned / self.judged
+			if great then self.greats = self.greats + 1 else self.goods = self.goods + 1 end
 			state.health_gain = great and self.health_great or self.health_good
 			self.health = math.min(1, self.health + state.health_gain)
 			self.note_hits[#self.note_hits + 1] = {index = i, time = time}
 			self.sounds[#self.sounds + 1] = i
 			if object.big then
-				state.first_time, state.first_id = time, event.id
+				state.first_time, state.first_column = time, event.column
 			else
 				self:finish(i, time, "hit")
 			end
@@ -298,7 +303,7 @@ function Rules.autoplay(chart)
 	---@type rizu.ReplayFrame[]
 	local frames = {}
 	for _, action in ipairs(actions) do
-		frames[#frames + 1] = {time = action.time, event = VirtualInputEvent(action.id, action.pressed, 1)}
+		frames[#frames + 1] = {time = action.time, event = VirtualInputEvent(action.id, action.pressed, action.id)}
 	end
 	return frames
 end

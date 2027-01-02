@@ -40,11 +40,7 @@ end
 
 ---@return number
 function InputMode:getColumns()
-	local columns = 0
-	for _, inputCount in pairs(self) do
-		columns = columns + inputCount
-	end
-	return columns
+	return #self:getInputs()
 end
 
 ---@param a table
@@ -68,8 +64,23 @@ function InputMode:getList()
 	return inputs
 end
 
+---True when this is a taiko chart. Taiko is stored as "1taiko" (one
+---taiko family) but gameplay has 4 physical inputs: don-left, don-right,
+---kat-left, kat-right.
+---@return boolean
+function InputMode:isTaiko()
+	if self.taiko ~= 1 then return false end
+	for k in pairs(self) do
+		if k ~= "taiko" then return false end
+	end
+	return true
+end
+
 ---@return chart.Column[]
 function InputMode:getInputs()
+	if self:isTaiko() then
+		return {"taiko1", "taiko2", "taiko3", "taiko4"}
+	end
 	local inputs = self:getList()
 
 	---@type chart.Column[]
@@ -86,6 +97,9 @@ end
 
 ---@return {[chart.Column]: integer}
 function InputMode:getInputMap()
+	if self:isTaiko() then
+		return {taiko1 = 1, taiko2 = 2, taiko3 = 3, taiko4 = 4}
+	end
 	local inputs = self:getList()
 
 	---@type {[chart.Column]: integer}
